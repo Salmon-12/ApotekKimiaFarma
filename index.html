@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analisis Sistem Basis Data Apotek - PT. Kimia Farma</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #f0fdfa;
+      --accent: #0284c7;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --pk: #fef3c7;
+      --pk-text: #92400e;
+      --fk: #dbeafe;
+      --fk-text: #1e40af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    /* Header & Hero */
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary), var(--accent));
+      color: #ffffff;
+      padding: 3.5rem 1.5rem 3rem;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(15, 118, 110, 0.2);
+    }
+
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 1rem;
+    }
+
+    header h1 {
+      font-size: clamp(1.75rem, 4vw, 2.6rem);
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+    }
+
+    header p {
+      max-width: 760px;
+      margin: 0 auto;
+      font-size: 1.05rem;
+      opacity: 0.95;
+    }
+
+    /* Sticky Navbar */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-inner::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-inner a {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .nav-inner a:hover {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    /* Container & Sections */
+    main {
+      max-width: 1120px;
+      margin: 2.5rem auto;
+      padding: 0 1.25rem 4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2.25rem;
+    }
+
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 2px solid var(--primary-light);
+    }
+
+    .step-num {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .section-header h2 {
+      font-size: 1.45rem;
+      color: var(--primary-dark);
+    }
+
+    p {
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Callout / Procedure Box */
+    .callout {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 1.15rem 1.35rem;
+      border-radius: 0 10px 10px 0;
+      margin: 1.25rem 0;
+    }
+
+    .callout strong {
+      color: var(--primary-dark);
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1rem 0 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #fafafa;
+    }
+
+    .center {
+      text-align: center !important;
+    }
+
+    /* Badges */
+    .tag {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-right: 0.25rem;
+    }
+
+    .tag-pk {
+      background: var(--pk);
+      color: var(--pk-text);
+    }
+
+    .tag-fk {
+      background: var(--fk);
+      color: var(--fk-text);
+    }
+
+    .tag-rel {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    /* Grid cards for forms & normalization */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.15rem;
+      margin: 1rem 0;
+    }
+
+    .sub-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem;
+      background: #fcfcfd;
+    }
+
+    .sub-card h3 {
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+      margin-bottom: 0.6rem;
+    }
+
+    ul.clean-list {
+      padding-left: 1.25rem;
+      margin-top: 0.4rem;
+    }
+
+    ul.clean-list li {
+      margin-bottom: 0.4rem;
+    }
+
+    /* Form Mockup */
+    .form-preview {
+      border: 1.5px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 1.25rem;
+      background: #ffffff;
+      margin-top: 0.75rem;
+    }
+
+    .form-preview-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--primary-dark);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .field-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.82rem;
+    }
+
+    .field-box span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* ERD Box */
+    .diagram-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+
+    .code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1rem 1.2rem;
+      border-radius: 10px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      line-height: 1.6;
+      margin-top: 0.75rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge">SISTEM BASIS DATA • APOTEK PT. KIMIA FARMA</div>
+    <h1>Dokumentasi &amp; Perancangan Basis Data Apotek</h1>
+    <p>
+      Analisis alur bisnis, matriks relasi, dokumen pendukung, normalisasi (1NF–3NF),
+      Entity Relationship Diagram (ERD), dan Logical Record Structure (LRS) berdasarkan database <code>db_apotek</code>.
+    </p>
+  </header>
+
+  <nav aria-label="Navigasi Bagian">
+    <div class="nav-inner">
+      <a href="#cerita">1. Cerita &amp; Prosedur</a>
+      <a href="#matriks">2. Matriks Relasi</a>
+      <a href="#dokumen">3. Form &amp; Dokumen</a>
+      <a href="#normalisasi">4. Normalisasi</a>
+      <a href="#erd">5. ERD</a>
+      <a href="#lrs">6. LRS</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- 1. CERITA -->
+    <section id="cerita" class="card">
+      <div class="section-header">
+        <div class="step-num">1</div>
+        <h2>Cerita &amp; Prosedur Operasional Apotek PT. Kimia Farma</h2>
+      </div>
+      <p>
+        <strong>PT. Kimia Farma</strong> bergerak di bidang industri farmasi dan pelayanan kesehatan, salah satunya melalui
+        unit apotek yang melayani pembelian obat berdasarkan resep dokter maupun pembelian obat secara langsung. Dalam
+        kegiatan operasionalnya, transaksi pembelian obat dilakukan melalui bagian pelayanan dan kasir. Setiap transaksi
+        akan dicatat dan menghasilkan bukti pembayaran.
+      </p>
+
+      <div class="callout">
+        <strong>Prosedur Pelayanan Resep dan Pembayaran Obat</strong>
+        <p>
+          Pasien datang ke Apotek Kimia Farma dengan membawa resep dokter sebagai dokumen pendukung pembelian obat. Resep
+          tersebut diserahkan kepada petugas apotek untuk diperiksa, kemudian apoteker atau petugas farmasi melakukan
+          pengecekan terhadap nama obat, jumlah obat, serta aturan penggunaannya. Setelah obat disiapkan, petugas akan
+          menyerahkan rincian obat kepada bagian kasir untuk dilakukan penginputan transaksi ke dalam sistem.
+        </p>
+        <p>
+          Bagian kasir kemudian melakukan perhitungan total harga obat berdasarkan rincian transaksi yang telah dimasukkan
+          ke dalam sistem. Setelah total pembayaran diketahui, pasien melakukan pembayaran sesuai dengan jumlah yang
+          tertera. Pembayaran dapat dilakukan secara tunai maupun menggunakan kartu debit atau kartu kredit melalui mesin
+          EDC.
+        </p>
+        <p>
+          Apabila pasien melakukan pembayaran menggunakan kartu, kasir akan memproses transaksi melalui mesin EDC dan
+          memberikan struk gesek sebagai bukti pembayaran. Setelah transaksi berhasil, kasir mencetak struk transaksi
+          sebagai bukti pembelian obat. Selanjutnya, obat beserta struk transaksi dan resep yang diperlukan diserahkan
+          kepada pasien. Seluruh transaksi yang telah dilakukan akan tercatat dalam sistem sebagai laporan penjualan Apotek
+          Kimia Farma.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. MATRIKS RELASI -->
+    <section id="matriks" class="card">
+      <div class="section-header">
+        <div class="step-num">2</div>
+        <h2>Matriks Relasi Antar Entitas</h2>
+      </div>
+      <p>
+        Matriks relasi berikut memetakan hubungan kardinalitas antar entitas inti pada basis data
+        <code>db_apotek</code> (<code>pasien</code>, <code>dokter</code>, <code>transaksi</code>,
+        <code>detail_transaksi</code>, dan <code>obat</code>).
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Entitas</th>
+              <th class="center">pasien</th>
+              <th class="center">dokter</th>
+              <th class="center">transaksi</th>
+              <th class="center">detail_transaksi</th>
+              <th class="center">obat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>pasien</strong></td>
+              <td class="center">-</td>
+              <td class="center">-</td>
+              <td class="center"><span class="tag tag-rel">1 : N</span><br />Melakukan</td>
+              <td class="center">-</td>
+              <td class="center">-</td>
+            </tr>
+            <tr>
+              <td><strong>dokter</strong></td>
+              <td class="center">-</td>
+              <td class="center">-</td>
+              <td class="center"><span class="tag tag-rel">1 : N</span><br />Merujuk / Meresepkan</td>
+              <td class="center">-</td>
+              <td class="center">-</td>
+            </tr>
+            <tr>
+              <td><strong>transaksi</strong></td>
+              <td class="center"><span class="tag tag-rel">N : 1</span><br />Milik Pasien</td>
+              <td class="center"><span class="tag tag-rel">N : 1</span><br />Dari Dokter</td>
+              <td class="center">-</td>
+              <td class="center"><span class="tag tag-rel">1 : N</span><br />Memiliki Rincian</td>
+              <td class="center">-</td>
+            </tr>
+            <tr>
+              <td><strong>detail_transaksi</strong></td>
+              <td class="center">-</td>
+              <td class="center">-</td>
+              <td class="center"><span class="tag tag-rel">N : 1</span><br />Bagian dari</td>
+              <td class="center">-</td>
+              <td class="center"><span class="tag tag-rel">N : 1</span><br />Mengacu ke</td>
+            </tr>
+            <tr>
+              <td><strong>obat</strong></td>
+              <td class="center">-</td>
+              <td class="center">-</td>
+              <td class="center">-</td>
+              <td class="center"><span class="tag tag-rel">1 : N</span><br />Tercatat pada</td>
+              <td class="center">-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. FORM / DOKUMEN PENDUKUNG -->
+    <section id="dokumen" class="card">
+      <div class="section-header">
+        <div class="step-num">3</div>
+        <h2>Form &amp; Dokumen Pendukung</h2>
+      </div>
+      <p>
+        Dalam alur pelayanan Apotek PT. Kimia Farma, terdapat beberapa dokumen fisik/elektronik dan form input sistem
+        yang mendukung pencatatan data ke dalam tabel-tabel basis data:
+      </p>
+
+      <div class="grid-2">
+        <div class="sub-card">
+          <h3>1. Resep Dokter</h3>
+          <p>
+            Dokumen rujukan dari dokter (<code>id_dokter</code>, <code>nama_dokter</code>, <code>alamat_dokter</code>)
+            untuk pasien (<code>id_pasien</code>, <code>nama_pasien</code>) yang memuat daftar obat, jumlah, dan aturan pakai.
+          </p>
+        </div>
+        <div class="sub-card">
+          <h3>2. Form Input Transaksi &amp; Rincian Obat (Kasir)</h3>
+          <p>
+            Form pada sistem kasir untuk mencatat <code>id_transaksi</code>, <code>tgl_transaksi</code>, pemilihan
+            <code>kode_obat</code>, <code>jumlah_beli</code>, perhitungan <code>subtotal</code>, hingga
+            <code>total_transaksi</code>.
+          </p>
+        </div>
+        <div class="sub-card">
+          <h3>3. Struk Gesek Mesin EDC (Pembayaran Non-Tunai)</h3>
+          <p>
+            Bukti sah pemrosesan kartu debit/kredit melalui mesin EDC apabila pasien memilih metode pembayaran kartu.
+          </p>
+        </div>
+        <div class="sub-card">
+          <h3>4. Struk Transaksi &amp; Laporan Penjualan</h3>
+          <p>
+            Bukti pembelian resmi yang diserahkan kepada pasien bersama obat, sekaligus menjadi rekap laporan penjualan apotek.
+          </p>
+        </div>
+      </div>
+
+      <div class="form-preview">
+        <div class="form-preview-title">
+          <span>SIMULASI FORM TRANSAKSI APOTEK KIMIA FARMA</span>
+          <span>ID: TRX001</span>
+        </div>
+        <div class="form-row">
+          <div class="field-box"><span>ID Pasien &amp; Nama</span>P001 - Siti Rahmawati</div>
+          <div class="field-box"><span>ID Dokter &amp; Faskes</span>D001 - Dr. H. Rahmat Hidayat, Sp.PD</div>
+          <div class="field-box"><span>Tanggal Transaksi</span>2026-10-14 10:42:00</div>
+        </div>
+        <div class="form-row">
+          <div class="field-box"><span>Item 1 (OB001)</span>Boost Protekid Syr 60ml × 1 = Rp 52.381</div>
+          <div class="field-box"><span>Item 2 (OB002)</span>Zibramax Sirup Kering 15ml × 1 = Rp 165.945</div>
+          <div class="field-box"><span>Total Transaksi</span><strong>Rp 607.667 (Tunai / EDC)</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. NORMALISASI -->
+    <section id="normalisasi" class="card">
+      <div class="section-header">
+        <div class="step-num">4</div>
+        <h2>Proses Normalisasi (UNF &rarr; 1NF &rarr; 2NF &rarr; 3NF)</h2>
+      </div>
+      <p>
+        Normalisasi dilakukan untuk menghilangkan data berulang (redundansi) dan mencegah anomali insert, update, maupun
+        delete hingga menghasilkan struktur tabel seperti pada <code>db_apotek</code>.
+      </p>
+
+      <div class="sub-card" style="margin-bottom: 1rem;">
+        <h3>Unnormalized Form (UNF)</h3>
+        <p>Seluruh data transaksi, pasien, dokter, dan daftar obat yang dibeli masih dalam satu catatan gabungan (berulang untuk tiap item obat):</p>
+        <div class="code-block">UNF(id_transaksi, tgl_transaksi, id_pasien, nama_pasien, tgl_lahir, jenis_kelamin, no_telpon,
+    id_dokter, nama_dokter, alamat_dokter, {id_detail, kode_obat, nama_obat, harga_satuan, stok, jumlah_beli, subtotal}, total_transaksi)</div>
+      </div>
+
+      <div class="sub-card" style="margin-bottom: 1rem;">
+        <h3>First Normal Form (1NF)</h3>
+        <p>Setiap kolom bernilai atomik (tunggal) dan tidak ada kelompok berulang; setiap baris diidentifikasi secara unik.</p>
+        <div class="code-block">1NF(id_detail, id_transaksi, tgl_transaksi, id_pasien, nama_pasien, tgl_lahir, jenis_kelamin, no_telpon,
+    id_dokter, nama_dokter, alamat_dokter, kode_obat, nama_obat, harga_satuan, stok, jumlah_beli, subtotal, total_transaksi)</div>
+      </div>
+
+      <div class="sub-card" style="margin-bottom: 1rem;">
+        <h3>Second Normal Form (2NF)</h3>
+        <p>Menghilangkan ketergantungan parsial dengan memisahkan atribut yang hanya bergantung pada sebagian kunci ke tabel tersendiri:</p>
+        <ul class="clean-list">
+          <li><strong>pasien:</strong> <code>id_pasien</code>, <code>nama_pasien</code>, <code>tgl_lahir</code>, <code>jenis_kelamin</code>, <code>no_telpon</code></li>
+          <li><strong>dokter:</strong> <code>id_dokter</code>, <code>nama_dokter</code>, <code>alamat_dokter</code></li>
+          <li><strong>obat:</strong> <code>kode_obat</code>, <code>nama_obat</code>, <code>harga_satuan</code>, <code>stok</code></li>
+          <li><strong>transaksi:</strong> <code>id_transaksi</code>, <code>tgl_transaksi</code>, <code>total_transaksi</code>, <code>id_pasien</code>, <code>id_dokter</code></li>
+          <li><strong>detail_transaksi:</strong> <code>id_detail</code>, <code>id_transaksi</code>, <code>kode_obat</code>, <code>jumlah_beli</code>, <code>subtotal</code></li>
+        </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3>Third Normal Form (3NF)</h3>
+        <p>
+          Menghilangkan ketergantungan transitif sehingga setiap atribut non-key bergantung langsung dan sepenuhnya pada
+          <em>Primary Key</em> masing-masing tabel. Hasilnya persis dengan 5 tabel pada <code>db_apotek</code>:
+        </p>
+        <ul class="clean-list">
+          <li><code>pasien</code> (<span class="tag tag-pk">PK</span> <code>id_pasien</code>, nama_pasien, tgl_lahir, jenis_kelamin, no_telpon)</li>
+          <li><code>dokter</code> (<span class="tag tag-pk">PK</span> <code>id_dokter</code>, nama_dokter, alamat_dokter)</li>
+          <li><code>obat</code> (<span class="tag tag-pk">PK</span> <code>kode_obat</code>, nama_obat, harga_satuan, stok)</li>
+          <li><code>transaksi</code> (<span class="tag tag-pk">PK</span> <code>id_transaksi</code>, tgl_transaksi, total_transaksi, <span class="tag tag-fk">FK</span> <code>id_pasien</code>, <span class="tag tag-fk">FK</span> <code>id_dokter</code>)</li>
+          <li><code>detail_transaksi</code> (<span class="tag tag-pk">PK</span> <code>id_detail</code>, <span class="tag tag-fk">FK</span> <code>id_transaksi</code>, <span class="tag tag-fk">FK</span> <code>kode_obat</code>, jumlah_beli, subtotal)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5. ERD -->
+    <section id="erd" class="card">
+      <div class="section-header">
+        <div class="step-num">5</div>
+        <h2>Entity Relationship Diagram (ERD)</h2>
+      </div>
+      <p>
+        Diagram berikut menggambarkan entitas, atribut utama, serta relasi antar entitas pada basis data
+        <code>db_apotek</code>.
+      </p>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 980 430" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram ERD db_apotek">
+          <defs>
+            <style>
+              .ent-box { fill: #ffffff; stroke: #0f766e; stroke-width: 2; rx: 8; }
+              .ent-head { fill: #0f766e; }
+              .ent-title { fill: #ffffff; font-family: sans-serif; font-size: 13px; font-weight: bold; }
+              .attr-txt { fill: #1e293b; font-family: monospace; font-size: 11.5px; }
+              .pk-txt { fill: #92400e; font-weight: bold; }
+              .fk-txt { fill: #1e40af; font-weight: bold; }
+              .rel-line { stroke: #475569; stroke-width: 1.8; fill: none; }
+              .rel-label { fill: #0f172a; font-family: sans-serif; font-size: 11px; font-weight: bold; }
+            </style>
+          </defs>
+
+          <!-- Lines -->
+          <!-- pasien to transaksi -->
+          <line x1="210" y1="100" x2="380" y2="100" class="rel-line" />
+          <text x="245" y="92" class="rel-label">1 : N</text>
+
+          <!-- dokter to transaksi -->
+          <line x1="210" y1="305" x2="380" y2="135" class="rel-line" />
+          <text x="265" y="210" class="rel-label">1 : N</text>
+
+          <!-- transaksi to detail_transaksi -->
+          <line x1="570" y1="100" x2="730" y2="100" class="rel-line" />
+          <text x="615" y="92" class="rel-label">1 : N</text>
+
+          <!-- obat to detail_transaksi -->
+          <line x1="825" y1="245" x2="825" y2="185" class="rel-line" />
+          <text x="835" y="218" class="rel-label">1 : N</text>
+
+          <!-- Entity: pasien -->
+          <rect x="20" y="25" width="190" height="150" class="ent-box" />
+          <rect x="20" y="25" width="190" height="28" rx="8" class="ent-head" />
+          <text x="115" y="44" text-anchor="middle" class="ent-title">PASIEN</text>
+          <text x="32" y="72" class="attr-txt pk-txt">[PK] id_pasien</text>
+          <text x="32" y="92" class="attr-txt">nama_pasien</text>
+          <text x="32" y="112" class="attr-txt">tgl_lahir</text>
+          <text x="32" y="132" class="attr-txt">jenis_kelamin</text>
+          <text x="32" y="152" class="attr-txt">no_telpon</text>
+
+          <!-- Entity: dokter -->
+          <rect x="20" y="245" width="190" height="125" class="ent-box" />
+          <rect x="20" y="245" width="190" height="28" rx="8" class="ent-head" />
+          <text x="115" y="264" text-anchor="middle" class="ent-title">DOKTER</text>
+          <text x="32" y="292" class="attr-txt pk-txt">[PK] id_dokter</text>
+          <text x="32" y="312" class="attr-txt">nama_dokter</text>
+          <text x="32" y="332" class="attr-txt">alamat_dokter</text>
+
+          <!-- Entity: transaksi -->
+          <rect x="380" y="25" width="190" height="150" class="ent-box" />
+          <rect x="380" y="25" width="190" height="28" rx="8" class="ent-head" />
+          <text x="475" y="44" text-anchor="middle" class="ent-title">TRANSAKSI</text>
+          <text x="392" y="72" class="attr-txt pk-txt">[PK] id_transaksi</text>
+          <text x="392" y="92" class="attr-txt">tgl_transaksi</text>
+          <text x="392" y="112" class="attr-txt">total_transaksi</text>
+          <text x="392" y="132" class="attr-txt fk-txt">[FK] id_pasien</text>
+          <text x="392" y="152" class="attr-txt fk-txt">[FK] id_dokter</text>
+
+          <!-- Entity: detail_transaksi -->
+          <rect x="730" y="25" width="220" height="160" class="ent-box" />
+          <rect x="730" y="25" width="220" height="28" rx="8" class="ent-head" />
+          <text x="840" y="44" text-anchor="middle" class="ent-title">DETAIL_TRANSAKSI</text>
+          <text x="742" y="72" class="attr-txt pk-txt">[PK] id_detail</text>
+          <text x="742" y="92" class="attr-txt fk-txt">[FK] id_transaksi</text>
+          <text x="742" y="112" class="attr-txt fk-txt">[FK] kode_obat</text>
+          <text x="742" y="132" class="attr-txt">jumlah_beli</text>
+          <text x="742" y="152" class="attr-txt">subtotal</text>
+
+          <!-- Entity: obat -->
+          <rect x="730" y="245" width="220" height="140" class="ent-box" />
+          <rect x="730" y="245" width="220" height="28" rx="8" class="ent-head" />
+          <text x="840" y="264" text-anchor="middle" class="ent-title">OBAT</text>
+          <text x="742" y="292" class="attr-txt pk-txt">[PK] kode_obat</text>
+          <text x="742" y="312" class="attr-txt">nama_obat</text>
+          <text x="742" y="332" class="attr-txt">harga_satuan</text>
+          <text x="742" y="352" class="attr-txt">stok</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 6. LRS -->
+    <section id="lrs" class="card">
+      <div class="section-header">
+        <div class="step-num">6</div>
+        <h2>Logical Record Structure (LRS)</h2>
+      </div>
+      <p>
+        LRS merupakan representasi struktur record logis hasil transformasi ERD ke model relasional lengkap dengan
+        <em>Primary Key</em> (PK) dan <em>Foreign Key</em> (FK) yang menghubungkan antar tabel di <code>db_apotek</code>.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama Tabel</th>
+              <th>Primary Key (PK)</th>
+              <th>Foreign Key (FK)</th>
+              <th>Atribut Lainnya</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>pasien</strong></td>
+              <td><span class="tag tag-pk">PK</span> <code>id_pasien</code></td>
+              <td>-</td>
+              <td><code>nama_pasien</code>, <code>tgl_lahir</code>, <code>jenis_kelamin</code>, <code>no_telpon</code></td>
+            </tr>
+            <tr>
+              <td><strong>dokter</strong></td>
+              <td><span class="tag tag-pk">PK</span> <code>id_dokter</code></td>
+              <td>-</td>
+              <td><code>nama_dokter</code>, <code>alamat_dokter</code></td>
+            </tr>
+            <tr>
+              <td><strong>obat</strong></td>
+              <td><span class="tag tag-pk">PK</span> <code>kode_obat</code></td>
+              <td>-</td>
+              <td><code>nama_obat</code>, <code>harga_satuan</code>, <code>stok</code></td>
+            </tr>
+            <tr>
+              <td><strong>transaksi</strong></td>
+              <td><span class="tag tag-pk">PK</span> <code>id_transaksi</code></td>
+              <td>
+                <span class="tag tag-fk">FK</span> <code>id_pasien</code> &rarr; <code>pasien(id_pasien)</code><br />
+                <span class="tag tag-fk">FK</span> <code>id_dokter</code> &rarr; <code>dokter(id_dokter)</code>
+              </td>
+              <td><code>tgl_transaksi</code>, <code>total_transaksi</code></td>
+            </tr>
+            <tr>
+              <td><strong>detail_transaksi</strong></td>
+              <td><span class="tag tag-pk">PK</span> <code>id_detail</code></td>
+              <td>
+                <span class="tag tag-fk">FK</span> <code>id_transaksi</code> &rarr; <code>transaksi(id_transaksi)</code><br />
+                <span class="tag tag-fk">FK</span> <code>kode_obat</code> &rarr; <code>obat(kode_obat)</code>
+              </td>
+              <td><code>jumlah_beli</code>, <code>subtotal</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">pasien (<u>id_pasien</u>, nama_pasien, tgl_lahir, jenis_kelamin, no_telpon)
+dokter (<u>id_dokter</u>, nama_dokter, alamat_dokter)
+obat (<u>kode_obat</u>, nama_obat, harga_satuan, stok)
+transaksi (<u>id_transaksi</u>, tgl_transaksi, total_transaksi, <i>id_pasien*</i>, <i>id_dokter*</i>)
+detail_transaksi (<u>id_detail</u>, <i>id_transaksi*</i>, <i>kode_obat*</i>, jumlah_beli, subtotal)</div>
+    </section>
+  </main>
+
+  <footer>
+    Dokumentasi Basis Data Apotek PT. Kimia Farma &bull; Disusun berdasarkan skema <code>db_apotek</code>
+  </footer>
+
+</body>
+</html>
